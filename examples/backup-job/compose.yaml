@@ -1,0 +1,16 @@
+# Generic example: nightly encrypted backup of a host's app data.
+# Tag is an example. Pin to the version you've tested.
+name: backup-job
+
+services:
+  restic:
+    image: restic/restic:0.17.3
+    entrypoint: ["/bin/sh"]
+    command: ["/scripts/backup.sh"]
+    env_file:
+      - .env
+    volumes:
+      # Everything the job reads is read-only.
+      - ${APP_ROOT:?set the app data root}:/data/apps:ro
+      - ${DUMP_DIR:?set the dump folder}:/data/dumps:ro
+      - ./backup.sh:/scripts/backup.sh:ro

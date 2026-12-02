@@ -1,0 +1,24 @@
+# Secrets and local state never go in this repo
+.env
+*.env
+!*.env.example
+!.env.example
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.sqlite
+*.sqlite3
+*.db
+secrets/
+
+# Editor and OS noise
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Local diagram renders
+*.rendered.svg
+*.rendered.png

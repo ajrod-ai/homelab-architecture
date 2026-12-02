@@ -1,0 +1,50 @@
+# Generic example: one app behind a reverse proxy, signing in with OIDC.
+# Copy to your host's repo, copy .env.example to .env (untracked), fill it in.
+# Tags are examples. Pin to the version you've tested, never :latest.
+name: example-app
+
+services:
+  app:
+    image: ghcr.io/example/app:1.2.3
+    restart: unless-stopped
+    # Bind to one address so only the reverse proxy can reach it.
+    ports:
+      - "${APP_BIND_IP:?set the host address}:8080:8080"
+    environment:
+      BASE_URL: https://app.example.com
+      TZ: ${TZ:-UTC}
+      # Local sign-up stays off. Only people the OIDC provider admits can log in.
+      ALLOW_SIGNUP: "false"
+      # Keep the local admin login on as break-glass until OIDC is proven.
+      ALLOW_PASSWORD_LOGIN: "true"
+      OIDC_AUTH_ENABLED: ${OIDC_AUTH_ENABLED:-false}
+      OIDC_PROVIDER_NAME: example-idp
+      OIDC_CONFIGURATION_URL: https://auth.example.com/application/o/example-app/.well-known/openid-configuration
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_USER_GROUP: app-users
+      OIDC_ADMIN_GROUP: app-admins
+      # The secret is read from a file outside the repo, not from the environment.
+      OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+    secrets:
+      - oidc_client_secret
+    volumes:
+      - type: bind
+        source: "${APP_STATE_ROOT:?set the state folder}/data"
+        target: /app/data
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+secrets:
+  oidc_client_secret:
+    # Root-owned, mode 600, outside any repo.
+    file: ${OIDC_SECRET_FILE:?set the secret file path}

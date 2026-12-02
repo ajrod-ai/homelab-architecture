@@ -16,7 +16,8 @@ I'm a technical seller with an identity background (OIDC and SAML, 6+ years), no
 | Piece | What it does |
 |---|---|
 | Proxmox cluster, 3 nodes | Runs the guests. ZFS mirrors on every node. |
-| Docker inside VMs | Every app runs as a Compose stack in a VM. |
+| Docker inside VMs | Every Compose stack runs in a VM. |
+| Media server (Plex) | Family streaming. The one LXC exception, with the iGPU mapped in for transcoding. |
 | One reverse proxy | The only web ingress, inside and outside. |
 | One internal DNS authority | Pi-hole, with a replica. Every internal name comes from one typed list. |
 | Authentik | The OIDC provider. Family apps sign in through it. |
